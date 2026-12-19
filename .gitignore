@@ -1,0 +1,31 @@
+# Secrets: never commit (the repo is public)
+.env
+*.env
+*.pem
+*.p12
+*.mobileprovision
+backend/.buddy_key
+ios/Buddy/Config/Secrets.swift
+
+# Build output
+backend/build/
+*.zip
+*.ipa
+ios/build/
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+.DS_Store
+__pycache__/
+.venv/
+backend/.buddy_url
+# Lenskart / organiser data: not committed (repo is public)
+indian_dishes_nutrition_per100g.csv
+food_sample/
+*.JPG
+*.jpg
+# Generated Xcode project
+ios/Buddy.xcodeproj/
+
+# Lenskart logo: bundled in local builds only, not committed (their trademark)
+ios/Buddy/Assets.xcassets/LenskartLogo.imageset/*.svg

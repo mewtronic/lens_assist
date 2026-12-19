@@ -1,0 +1,77 @@
+# Xcode project for Buddy, generated with `xcodegen generate` (run by ios/scripts/build.sh).
+name: Buddy
+options:
+  bundleIdPrefix: com.lensassist
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+packages:
+  BuddyCore:
+    path: BuddyCore
+  mlx-swift-lm:
+    url: https://github.com/ml-explore/mlx-swift-lm
+    from: 3.33.0
+  swift-huggingface:
+    url: https://github.com/huggingface/swift-huggingface
+    from: 0.9.0
+  swift-transformers:
+    url: https://github.com/huggingface/swift-transformers
+    from: 1.3.0
+  WhisperKit:
+    url: https://github.com/argmaxinc/WhisperKit
+    from: 1.2.0
+targets:
+  Buddy:
+    type: application
+    platform: iOS
+    sources:
+      - path: Buddy
+      - path: ../evals/results.json
+        buildPhase: resources
+        optional: true
+      # Shared INDB table from the organisers; not committed (download it into the repo root).
+      - path: ../indian_dishes_nutrition_per100g.csv
+        buildPhase: resources
+        optional: true
+    dependencies:
+      - package: BuddyCore
+      - package: mlx-swift-lm
+        product: MLXLLM
+      - package: mlx-swift-lm
+        product: MLXLMCommon
+      - package: mlx-swift-lm
+        product: MLXHuggingFace
+      - package: mlx-swift-lm
+        product: MLXVLM
+      - package: swift-huggingface
+        product: HuggingFace
+      - package: swift-transformers
+        product: Tokenizers
+      - package: WhisperKit
+        product: WhisperKit
+      - package: WhisperKit
+        product: SpeakerKit
+    info:
+      path: Buddy/Info.plist
+      properties:
+        CFBundleDisplayName: Buddy
+        CFBundleShortVersionString: "0.1"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSMicrophoneUsageDescription: Buddy listens when you talk to it. Speech is transcribed on this iPhone and the audio never leaves it.
+        NSSpeechRecognitionUsageDescription: Buddy turns your speech into text with the iPhone's on-device recogniser. Audio is never sent to a server.
+        NSCameraUsageDescription: Buddy can read and describe what the camera sees when you ask.
+        NSPhotoLibraryUsageDescription: Pick a photo for Buddy to look at.
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lensassist.buddy
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        # Unsigned build; the IPA is signed with the user's Apple ID when sideloading.
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        OTHER_SWIFT_FLAGS: "$(inherited) -Xfrontend -disable-availability-checking"

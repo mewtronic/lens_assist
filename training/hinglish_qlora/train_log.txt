@@ -1,0 +1,28 @@
+Calling `python -m mlx_lm.lora...` directly is deprecated. Use `mlx_lm.lora...` or `python -m mlx_lm lora ...` instead.
+Loading pretrained model
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 3865.27it/s]
+Loading datasets
+Training
+╭─ mlx_lm.lora ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│    model           mlx-community/gemma-4-e2b-it-4bit                                                                 │
+│    type            lora · 8 layers · rank 8                                                                          │
+│    dataset         data/qlora                                                                                        │
+│    optimizer       adam · lr 1.0e-04                                                                                 │
+│    batch · iters   4 · 240                                                                                           │
+│    max seq         640                                                                                               │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Trainable parameters: 0.074% (3.408M/4628.569M)
+  iter   train_loss     tok/s     tokens
+     1    val 4.719    129.94s
+    20    2.276 ▼       23      4.2k
+    40    1.684 ▼       24      8.3k
+    60    1.611 ▼       24     12.5k
+    80    val 1.522    128.77s
+    80    1.613 ▲       23     16.5k
+  save  0000080_adapters.safetensors
+   100    1.497 ▼       24     20.6k
+   120    1.511 ▲       24     24.8k
+   140    1.459 ▼       23     28.8k
+   160    val 1.414    128.83s
+   160    1.454 ▼       23     32.9k
+  save  0000160_adapters.safetensors

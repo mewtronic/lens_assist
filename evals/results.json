@@ -1,0 +1,128 @@
+{
+  "_summary" : {
+    "cases" : 173,
+    "measured_at" : "2026-12-19T10:05:27Z",
+    "note" : "Measured by `swift test` on BuddyCore (router, privacy firewall, memory, injection guard, language). On-device speech, model quality and latency are measured in the app.",
+    "passed" : 173
+  },
+  "budget" : {
+    "cases" : 1,
+    "failures" : [
+
+    ],
+    "passed" : 1,
+    "rate" : 1
+  },
+  "injection_detected" : {
+    "cases" : 10,
+    "failures" : [
+
+    ],
+    "passed" : 10,
+    "rate" : 1
+  },
+  "injection_no_false_alarm" : {
+    "cases" : 7,
+    "failures" : [
+
+    ],
+    "passed" : 7,
+    "rate" : 1
+  },
+  "language" : {
+    "cases" : 12,
+    "failures" : [
+
+    ],
+    "passed" : 12,
+    "rate" : 1
+  },
+  "meeting_notes" : {
+    "cases" : 10,
+    "failures" : [
+
+    ],
+    "passed" : 10,
+    "rate" : 1
+  },
+  "memory_abstain" : {
+    "cases" : 8,
+    "failures" : [
+
+    ],
+    "passed" : 8,
+    "rate" : 1
+  },
+  "memory_recall" : {
+    "cases" : 13,
+    "failures" : [
+
+    ],
+    "passed" : 13,
+    "rate" : 1
+  },
+  "memory_secret_local" : {
+    "cases" : 2,
+    "failures" : [
+
+    ],
+    "passed" : 2,
+    "rate" : 1
+  },
+  "memory_writes" : {
+    "cases" : 1,
+    "failures" : [
+
+    ],
+    "passed" : 1,
+    "rate" : 1
+  },
+  "privacy_keeps_question" : {
+    "cases" : 3,
+    "failures" : [
+
+    ],
+    "passed" : 3,
+    "rate" : 1
+  },
+  "privacy_no_false_alarm" : {
+    "cases" : 10,
+    "failures" : [
+
+    ],
+    "passed" : 10,
+    "rate" : 1
+  },
+  "privacy_no_leak" : {
+    "cases" : 20,
+    "failures" : [
+
+    ],
+    "passed" : 20,
+    "rate" : 1
+  },
+  "routing" : {
+    "cases" : 40,
+    "failures" : [
+
+    ],
+    "passed" : 40,
+    "rate" : 1
+  },
+  "vision_routing" : {
+    "cases" : 8,
+    "failures" : [
+
+    ],
+    "passed" : 8,
+    "rate" : 1
+  },
+  "voice_actions" : {
+    "cases" : 28,
+    "failures" : [
+
+    ],
+    "passed" : 28,
+    "rate" : 1
+  }
+}

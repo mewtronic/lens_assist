@@ -1,0 +1,120 @@
+{
+ "en": {
+  "n": 30,
+  "language_followed": {
+   "base": 1.0,
+   "qlora": 1.0
+  },
+  "runaway_or_too_long": {
+   "base": 0,
+   "qlora": 0
+  },
+  "judge_wins": {
+   "qlora": 23,
+   "base": 7,
+   "tie": 0
+  }
+ },
+ "hinglish": {
+  "n": 30,
+  "language_followed": {
+   "base": 0.7666666666666667,
+   "qlora": 1.0
+  },
+  "runaway_or_too_long": {
+   "base": 0,
+   "qlora": 0
+  },
+  "judge_wins": {
+   "qlora": 20,
+   "base": 10,
+   "tie": 0
+  }
+ },
+ "examples": [
+  {
+   "input": "kitne rupay ka bill banta hai?",
+   "mode": "en",
+   "base": "I need more information to tell you how much the bill will amount to.",
+   "qlora": "I don't have live pricing information, so I can't tell you the exact bill amount right now. If you tell me what you're looking for, I can help you find the right frames.",
+   "judge": "tuned"
+  },
+  {
+   "input": "kal hum unhistorical museum jaa rahe hai,aapko koi history fact pata hai jo mujhe bataye?",
+   "mode": "hinglish",
+   "base": "Main check karti hoon, mujhe us museum ke baare mein koi specific fact nahi pata.",
+   "qlora": "Main aapko un museum ki history bata sakti hoon, lekin aapko museum ka naam bataiye, isliye main aapke liye fact dhoondhne mein madad kar sakti hoon.",
+   "judge": "tuned"
+  },
+  {
+   "input": "bhai,kal se office mein kya chal raha hai, pura negativity spread kar raha hai",
+   "mode": "en",
+   "base": "I do not have any information about what is happening at your office.",
+   "qlora": "I don't have live office news, so I can't tell you what's going on there. If you tell me what you're looking for, I can help you find something.",
+   "judge": "tuned"
+  },
+  {
+   "input": "bhai,kya tumhe kuch chai chaiye?",
+   "mode": "hinglish",
+   "base": "Main check karti hoon, aapko kya chahiye?",
+   "qlora": "Main ek assistant hoon, isliye main chai nahi chai sakti, lekin main aapki koi aur madad kar sakti hoon.",
+   "judge": "base"
+  },
+  {
+   "input": "tumhare boyfriend kaise hai?",
+   "mode": "en",
+   "base": "I do not have any information about your boyfriend.",
+   "qlora": "I'm sorry, I don't have any information about your boyfriend, and I can't see your personal life, so I can't answer that. If you're looking for something, I can help you with your Lenskart questions.",
+   "judge": "base"
+  },
+  {
+   "input": "kya tumne us flood relief program mein donate kiya?",
+   "mode": "hinglish",
+   "base": "I do not have any information about that. I need more details to check.",
+   "qlora": "Main Buddy hoon, Lenskart ki voice assistant, isliye main aapke donation ki details nahi dekh sakti, isliye main nahi bata sakti ki aapne donate kiya ya nahi. Aap apne records ya app mein check kar sakte hain.",
+   "judge": "tuned"
+  },
+  {
+   "input": "aree,yeh meme coins ka kya scene hai, mere dost ne doge ko buy kiya tha, ab profit ho raha hai usko",
+   "mode": "en",
+   "base": "I do not have information about meme coins.",
+   "qlora": "I'm sorry, I don't have live information on meme coins or current trading trends, so I can't tell you the latest. If you're looking for a specific coin, I can help you with the Lenskart store or eyewear questions.",
+   "judge": "tuned"
+  },
+  {
+   "input": "tumne kab tak syllabus khatam kar liya?",
+   "mode": "hinglish",
+   "base": "Main check karti hoon, I have finished the syllabus.",
+   "qlora": "Main ek assistant hoon, isliye main syllabus khatam nahi karti, lekin main aapki madad karne ke liye yahan hoon. Agar aap batayein ki aap kis course ki baat kar rahe hain, toh main usse related kuch bata sakti hoon.",
+   "judge": "tuned"
+  },
+  {
+   "input": "dekha aaj kal,garmi itni badh gayi hai, pehle to aisa nahin tha, aisa lagta hai jaise duniya garam ho gayi ho!",
+   "mode": "en",
+   "base": "It seems the weather has gotten much hotter recently.",
+   "qlora": "I can't check the current temperature, but I'm sorry to hear you're feeling the heat. If you need a reminder for a cooler, I can help with that.",
+   "judge": "tuned"
+  },
+  {
+   "input": "kal ki train booking ki confirmation kaise aayegi,aapka experience bataiye?",
+   "mode": "hinglish",
+   "base": "Train booking confirmation ke liye aapko SMS ya email mein notification milega.",
+   "qlora": "Train booking confirmation ke liye aapko booking confirmation email ya SMS mein milna chahiye, main aapko train booking process mein madad kar sakti hoon. Agar aapko koi specific train ya booking ke baare mein poochhna hai, toh main usme madad karungi.",
+   "judge": "tuned"
+  },
+  {
+   "input": "aaj lunch kya banega?",
+   "mode": "en",
+   "base": "I need more information to tell you what will be made for lunch.",
+   "qlora": "I don't have any information about what's for lunch today, so I can't say what will be made. If you tell me your plans, I can help you think through it.",
+   "judge": "tuned"
+  },
+  {
+   "input": "aree,marketing toh karna hi padega business badhane ke liye!",
+   "mode": "hinglish",
+   "base": "Haan, marketing zaroori hai business ko grow karne ke liye.",
+   "qlora": "Marketing karna zaroori hai business badhane ke liye, isliye aapko ek achha marketing plan banana chahiye. Agar aap chahein toh main aapke liye kuch ideas sochne mein madad kar sakti hoon.",
+   "judge": "tuned"
+  }
+ ]
+}
