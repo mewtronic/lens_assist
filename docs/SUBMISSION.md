@@ -16,15 +16,19 @@
 - Food logging becomes one photo instead of searching an app.
 - Meeting notes need no cloud transcription service.
 
-**Repo:** https://github.com/<user>/lens_assist
+**Repo:** https://github.com/mewtronic/lens_assist
 **Loom:** <link>
 
-## Self-rating (fill in after the live run)
+## Self-rating
 
-| Area | Weight | Rating | Evidence |
-|---|---|---|---|
-| Job-to-be-done completion | ×5 | L? | Three briefs end to end on an iPhone 16; demo script in README |
-| Skills & context-graph grounding | ×4 | L? | Memory with provenance (source turn), concept index across en/hi/Hinglish, INDB-grounded nutrition, grounding checks on memory answers and meeting actions |
-| Verification, evals & post-deploy loop | ×4 | L? | 173-case eval suite (173/173, `evals/results.json`, incl. 10 meeting-notes and 28 voice-action checks); Hinglish QLoRA before/after test (`evals/qlora_hinglish.json`), per-call CloudWatch log line, in-app ledger with exact payloads, TTFA p50/p90, tok/s |
-| Actions, guard models & HITL | ×4 | L? | Privacy firewall on phone and server (fail-closed), camera-text injection guard, budget guard, one-question rule, one-tap and voice corrections, speaker rename |
-| Latency, unit economics & impact | ×3 | L? | On-phone first; clause-by-clause speech; filler line covers cloud wait; about ₹0.006–0.04 per cloud chat turn; food about ₹1 per photo in the cloud, ₹0 on the phone |
+These are honest ratings for what is built and measured. Nothing had been tested on the iPhone when this was written, and the judging is on the live iPhone run. Move a rating up or down after the demo using the note in the last column.
+
+| Area | Weight | Rating | Evidence | After the live run |
+|---|---|---|---|---|
+| Job-to-be-done completion | ×5 | **L3** | All three briefs are built end to end in one native iPhone app: a voice assistant (online and offline), a food log from one photo, and offline meeting notes with video and audio kept apart. Voice commands open the meeting recorder or the food camera after a yes. | **L4** if a voice turn, a food photo and an airplane-mode meeting all work live on the iPhone 16. **L2** if the app crashes. |
+| Skills & context-graph grounding | ×4 | **L4** | <ul><li>Memory: each fact keeps the turn it came from, concepts are indexed across English, Hindi and Hinglish, and a question about the user gets "I don't know" unless a note supports it.</li><li>Food: nutrition comes from INDB rows, never the model.</li><li>Meetings: action owners and due dates are kept only if they were said, and dropped ideas are not reported as decisions.</li><li>Grounding checks replace any unsupported memory answer with the stored note.</li></ul> | Keep |
+| Verification, evals & post-deploy loop | ×4 | **L4** | <ul><li>173 automated evals pass, 173/173: routing, privacy, memory, injection, language, meeting notes, voice actions (`evals/results.json`).</li><li>Hinglish QLoRA before/after on held-out data, scored by rules and a blind judge (`evals/qlora_hinglish.json`).</li><li>Every cloud call is logged to CloudWatch, and the in-app ledger shows the exact payload, cost, time to first audio and tokens/s.</li><li>User corrections feed back (the learned katori size).</li></ul> | **L3** if on-phone timings can't be shown in the demo |
+| Actions, guard models & HITL | ×4 | **L4** | <ul><li>Privacy firewall on the phone and on the server: a PIN, OTP or password never leaves the phone, and the server refuses with 422 if one gets through.</li><li>Text the camera reads is never followed as an instruction (injection guard).</li><li>A ₹1 budget guard limits cloud spend.</li><li>Voice actions ask before acting.</li><li>The food log asks at most one question and takes one-tap or voice corrections.</li><li>Meeting speakers can be renamed.</li><li>A memory guard falls back to a smaller model instead of crashing.</li></ul> | Keep |
+| Latency, unit economics & impact | ×3 | **L3** | <ul><li>On the phone first, so local turns cost ₹0.</li><li>Measured cloud turns cost ₹0.006–0.04, so a 15-turn chat stays well under ₹1.</li><li>A cloud food photo costs about ₹1 with the INDB list cached, or ₹0 on the phone.</li><li>Speech starts clause by clause, and a filler line covers cloud waits.</li><li>4-bit MLX models use MLX's fused GPU operations (kernels).</li></ul> | **L4** if the Log screen shows first-audio times of about 1–2 s on the phone |
+
+Weighted score as drafted: 3×5 + 4×4 + 4×4 + 4×4 + 3×3 = **72 of 100**. With all three live demos working, 4×5 + 4×4 + 4×4 + 4×4 + 4×3 = **80 of 100**.
