@@ -24,7 +24,7 @@ final class Assistant: ObservableObject {
     /// Set by AppModel: switches tab and starts the meeting recorder or the food camera.
     var perform: ((AppAction) async -> Void)?
     /// On (default): Buddy understands Hindi and Hinglish but always answers in English.
-    @Published var englishOnly = UserDefaults.standard.object(forKey: "englishOnly") as? Bool ?? true {
+    @Published var englishOnly = UserDefaults.standard.object(forKey: "englishOnly") as? Bool ?? false {
         didSet { UserDefaults.standard.set(englishOnly, forKey: "englishOnly") }
     }
 

@@ -7,6 +7,13 @@ import BuddyCore
 final class Voice: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     @Published private(set) var speaking = false
     @Published private(set) var voiceNames: [String: String] = [:]
+    /// The user's choice per language from Settings ("" = automatic), by voice identifier.
+    @Published var hiVoiceID = UserDefaults.standard.string(forKey: "voice.hi") ?? "" {
+        didSet { UserDefaults.standard.set(hiVoiceID, forKey: "voice.hi"); refreshNames() }
+    }
+    @Published var enVoiceID = UserDefaults.standard.string(forKey: "voice.en") ?? "" {
+        didSet { UserDefaults.standard.set(enVoiceID, forKey: "voice.en"); refreshNames() }
+    }
     private let synth = AVSpeechSynthesizer()
     private var queued = 0
     private var firstAudioHandler: (() -> Void)?
@@ -16,18 +23,47 @@ final class Voice: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         super.init()
         synth.delegate = self
         synth.usesApplicationAudioSession = true
-        for lang in Lang.allCases { voiceNames[lang.rawValue] = voice(for: lang)?.name ?? "system default" }
+        refreshNames()
+        // Voices downloaded in Settings while Buddy is open show up without a restart.
+        NotificationCenter.default.addObserver(forName: AVSpeechSynthesizer.availableVoicesDidChangeNotification,
+                                               object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refreshNames() }
+        }
     }
 
-    /// Best installed voice: Hindi for Devanagari, Indian English for English and Hinglish.
-    /// Prefers premium/enhanced quality and a female voice (Buddy speaks as a woman in Hindi).
+    func refreshNames() {
+        for lang in Lang.allCases { voiceNames[lang.rawValue] = voice(for: lang).map(Self.label) ?? "system default" }
+    }
+
+    /// Siri's voices ("Voice 1", "Voice 2" in Settings) are used whenever iOS offers them to apps.
+    static func isSiri(_ v: AVSpeechSynthesisVoice) -> Bool {
+        v.identifier.lowercased().contains("siri") || v.name.lowercased().contains("siri")
+    }
+
+    static func label(_ v: AVSpeechSynthesisVoice) -> String {
+        let q = v.quality == .premium ? "Premium" : v.quality == .enhanced ? "Enhanced" : "Compact"
+        let region = Locale.current.localizedString(forIdentifier: v.language) ?? v.language
+        return "\(v.name)\(isSiri(v) ? " (Siri)" : "") · \(q) · \(region)"
+    }
+
+    /// Voices iOS offers this app: Hindi voices for Devanagari, English voices for English and Hinglish.
+    /// Indian voices first, then Siri voices, then the best quality, then female (Buddy speaks as a woman in Hindi).
+    static func choices(for lang: Lang) -> [AVSpeechSynthesisVoice] {
+        let code = lang == .hi ? "hi-IN" : "en-IN", prefix = lang == .hi ? "hi" : "en"
+        func key(_ v: AVSpeechSynthesisVoice) -> (Int, Int, Int, Int) {
+            (v.language == code ? 1 : 0, isSiri(v) ? 1 : 0, v.quality.rawValue, v.gender == .female ? 1 : 0)
+        }
+        return AVSpeechSynthesisVoice.speechVoices()
+            .filter { $0.language.hasPrefix(prefix) && !$0.voiceTraits.contains(.isNoveltyVoice) }
+            .sorted { key($0) > key($1) }
+    }
+
+    /// The voice chosen in Settings, else the best Indian voice (Siri's if iOS offers it).
     func voice(for lang: Lang) -> AVSpeechSynthesisVoice? {
+        let id = lang == .hi ? hiVoiceID : enVoiceID
+        if !id.isEmpty, let v = AVSpeechSynthesisVoice(identifier: id) { return v }
         let code = lang == .hi ? "hi-IN" : "en-IN"
-        let all = AVSpeechSynthesisVoice.speechVoices().filter { $0.language == code }
-        return all.sorted { a, b in
-            if a.quality != b.quality { return a.quality.rawValue > b.quality.rawValue }
-            return (a.gender == .female ? 1 : 0) > (b.gender == .female ? 1 : 0)
-        }.first ?? AVSpeechSynthesisVoice(language: code)
+        return Self.choices(for: lang).first { $0.language == code } ?? AVSpeechSynthesisVoice(language: code)
     }
 
     /// Call before a turn's first chunk; `handler` fires when the first word is actually audible.
@@ -38,8 +74,6 @@ final class Voice: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         guard !clean.isEmpty else { return }
         let u = AVSpeechUtterance(string: clean)
         u.voice = voice(for: Lang.detect(clean, fallback: lang))
-        u.rate = AVSpeechUtteranceDefaultSpeechRate * 1.04
-        u.pitchMultiplier = 1.05
         u.postUtteranceDelay = 0.02
         queued += 1
         speaking = true

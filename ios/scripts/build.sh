@@ -3,6 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH=/opt/homebrew/bin:$PATH
+./scripts/fetch_speaker_models.sh
+./scripts/fetch_food_models.sh
+mkdir -p BuddyAdapter FoodModelsCompiled/FoodModels   # bundled folders may be empty; the app checks their contents
 xcodegen generate --quiet
 xcodebuild -project Buddy.xcodeproj -scheme Buddy -configuration Release -sdk iphoneos \
   -destination 'generic/platform=iOS' -derivedDataPath build/dd \

@@ -1,0 +1,99 @@
+{
+ "dishes": 3096,
+ "label_space": "all dishes in the list (top-1 counts only the exact entry)",
+ "food101_101way_zero_shot_top1": 0.8846,
+ "zero_shot": {
+  "indian": {
+   "top1": 0.6347,
+   "top5": 0.8812,
+   "n": 1574
+  },
+  "food101": {
+   "top1": 0.5885,
+   "top5": 0.8227,
+   "n": 25250
+  },
+  "food101_with_prototype": 0.5745,
+  "food101_text_only": 0.6033
+ },
+ "prototype_weight": 0.25,
+ "prototype_offset": 0.8,
+ "logit_scale": 80,
+ "held_out_choice": [
+  0.701,
+  0.611,
+  0.568
+ ],
+ "with_prototypes": {
+  "indian": {
+   "top1": 0.7027,
+   "top5": 0.845,
+   "n": 1574
+  },
+  "food101": {
+   "top1": 0.6325,
+   "top5": 0.8269,
+   "n": 25250
+  },
+  "food101_with_prototype": 0.6622,
+  "food101_text_only": 0.601
+ },
+ "specialist": {
+  "classes": 122,
+  "alone_indian_top1": 0.9225,
+  "alone_food101_top1": 0.7339
+ },
+ "fused": {
+  "rule": "classifier's dish if its probability >= 0.3 and the matcher ranks it in the top 3096",
+  "min_prob": 0.3,
+  "within_top": 3096,
+  "how_chosen": "chosen on 1805 validation photos (mean of Indian and Food-101 accuracy: [0.917, 0.6703])",
+  "indian": 0.9098,
+  "food101": 0.7337,
+  "test_sensitivity_not_used_for_choice": {
+   "0.5/5": [
+    0.8278,
+    0.7033
+   ],
+   "0.5/50": [
+    0.8812,
+    0.7164
+   ],
+   "0.5/3096": [
+    0.8964,
+    0.7135
+   ],
+   "0.6/5": [
+    0.8202,
+    0.6897
+   ],
+   "0.6/50": [
+    0.8685,
+    0.7
+   ],
+   "0.6/3096": [
+    0.8837,
+    0.699
+   ],
+   "0.8/5": [
+    0.791,
+    0.6611
+   ],
+   "0.8/50": [
+    0.8221,
+    0.6657
+   ],
+   "0.8/3096": [
+    0.8304,
+    0.666
+   ]
+  }
+ },
+ "note": "Dish recognition over the full 3,096-dish list (training/food_embed). 'specialist' and 'fused' use the shipped ConvNeXt-Tiny (DINOv3) fine-tuned on 122 dishes; the fusion rule was chosen on 1,805 validation photos. All test photos are of the 122 dishes the classifier knows, so this cannot measure dishes outside them.",
+ "previous_specialist_mobilenetv4_25_dishes": {
+  "rule": "specialist dish if its probability >= 0.6 and the matcher ranks it in the top 5",
+  "indian": 0.803,
+  "food101": 0.631,
+  "specialist_alone_indian_25way_top1": 0.8926
+ }
+}

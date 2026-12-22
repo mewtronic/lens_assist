@@ -29,3 +29,11 @@ ios/Buddy.xcodeproj/
 
 # Lenskart logo: bundled in local builds only, not committed (their trademark)
 ios/Buddy/Assets.xcassets/LenskartLogo.imageset/*.svg
+
+# Speaker-separation models: fetched at build time by ios/scripts/fetch_speaker_models.sh
+ios/SpeakerModels/
+# On-phone food models (SAM 2.1 from apple/coreml-sam2.1-tiny, the trained classifier): fetched or built, not committed
+ios/FoodModels/
+ios/FoodModelsCompiled/
+# Trained QLoRA adapter: built by training/bilingual_qlora, bundled at build time
+ios/BuddyAdapter/

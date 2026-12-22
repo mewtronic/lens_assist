@@ -1,0 +1,343 @@
+{
+ "what": "On-phone dish classifier for Buddy's food log (training/food_classifier). Test photos are held out; near-duplicates of training images were removed by perceptual hash.",
+ "data": {
+  "sources": [
+   "rajistics/indian_food_images",
+   "bharat-raghunathan/indian-foods-dataset (CC0)"
+  ],
+  "classes": 25,
+  "train_images": 8207,
+  "val_images": 795,
+  "test_images": 1574,
+  "duplicates_removed_from_val_test": 463
+ },
+ "model": {
+  "arch": "mobilenetv4_conv_medium.e500_r256_in1k",
+  "input_px": 224,
+  "epochs": 14,
+  "coreml": "FP16 ML Program, iOS 17+, 16 MB, normalisation and softmax built in"
+ },
+ "shipped": {
+  "augmentation": "full",
+  "test_top1": 0.8926,
+  "test_top3": 0.9663,
+  "per_class_top1": {
+   "biryani": 0.933,
+   "burger": 0.96,
+   "chai": 0.947,
+   "chapati": 0.785,
+   "chole_bhature": 0.96,
+   "dabeli": 0.85,
+   "dal": 0.83,
+   "dal_makhani": 0.808,
+   "dhokla": 0.935,
+   "dosa": 0.959,
+   "fried_rice": 0.953,
+   "idli": 0.804,
+   "jalebi": 0.953,
+   "kathi_roll": 0.895,
+   "kofta": 0.7,
+   "kulfi": 0.568,
+   "momos": 0.864,
+   "naan": 0.915,
+   "pakora": 0.964,
+   "paneer_curry": 0.913,
+   "pani_puri": 0.98,
+   "pav_bhaji": 0.831,
+   "pizza": 0.919,
+   "samosa": 0.786,
+   "vada_pav": 0.885
+  }
+ },
+ "coreml_export_check": {
+  "coreml_top1_on_sample": 0.902,
+  "coreml_agrees_with_pytorch": 1.0,
+  "n": 625
+ },
+ "augmentation_ablation": {
+  "full": "random resized crop 30-100%, flips, rotation, perspective, TrivialAugmentWide, colour jitter, blur, down/up-scaling, JPEG q30-90, random erasing, CutMix/MixUp, label smoothing",
+  "basic": "random resized crop 60-100% and horizontal flip only; everything else identical",
+  "test_top1_clean": {
+   "full": 0.8926,
+   "basic": 0.9098
+  },
+  "test_top3_clean": {
+   "full": 0.9663,
+   "basic": 0.9632
+  },
+  "test_top1_degraded": {
+   "clean": {
+    "run_full": 0.8926,
+    "run_basic": 0.9098
+   },
+   "tight_crop": {
+    "run_full": 0.7992,
+    "run_basic": 0.7637
+   },
+   "low_res_64px": {
+    "run_full": 0.7694,
+    "run_basic": 0.6055
+   },
+   "jpeg_q15": {
+    "run_full": 0.8882,
+    "run_basic": 0.8647
+   },
+   "blur_r2": {
+    "run_full": 0.8507,
+    "run_basic": 0.723
+   },
+   "dim_warm_light": {
+    "run_full": 0.8825,
+    "run_basic": 0.8793
+   },
+   "tilt_25deg": {
+    "run_full": 0.8952,
+    "run_basic": 0.9003
+   },
+   "all_combined": {
+    "run_full": 0.4746,
+    "run_basic": 0.2224
+   }
+  },
+  "degradations": {
+   "tight_crop": "random 45-70% crop (like a SAM region)",
+   "low_res_64px": "64 px then upscaled",
+   "jpeg_q15": "JPEG quality 15",
+   "blur_r2": "Gaussian blur radius 2",
+   "dim_warm_light": "brightness 0.55, red x1.15, blue x0.8",
+   "tilt_25deg": "rotated 25 degrees",
+   "all_combined": "crop + dim/warm + 64 px + blur 1 + JPEG 30"
+  }
+ },
+ "field_check_organiser_photos": {
+  "photos": 2,
+  "note": "No ground-truth grams exist for these photos; this checks regions and names only.",
+  "momos_box": "SAM found the box with the momos (8.1% of the image, 2 prompts agree); Apple food check 0.33 (dumpling); dish classifier alone said idli 0.51, corrected to momos by the dumpling label. Hands, mug, tape, napkin and lids were rejected (food 0.00-0.02).",
+  "noodles_bowl": "Missed by the first version (SAM scored the noodle mask 0.01-0.78 and preferred tiny pieces); found after clustering (9.9%, 3+ prompts agree); Apple food check 0.23; dish classifier unsure (biryani 0.49, fried rice 0.27; noodles are not one of the 25 dishes), so the app hands the photo to the open-vocabulary vision model. Phone, plate lid, napkin, tape and table were rejected."
+ },
+ "convnext_tiny_dinov3": {
+  "why": "DINOv3 self-supervised features (timm convnext_tiny.dinov3_lvd1689m, 28M parameters); DINOv3 ViT-S failed Core ML conversion, the ConvNeXt converts cleanly.",
+  "25_dishes": {
+   "epochs": 10,
+   "size": 224,
+   "lr": 0.0002,
+   "layer_decay": 0.8,
+   "augmentation": "full (same as MobileNetV4)",
+   "train_images": 8207,
+   "test_images": 1574,
+   "test_top1": 0.9377,
+   "test_top3": 0.9809,
+   "hardest": {
+    "kofta": 0.8,
+    "chapati": 0.831,
+    "samosa": 0.833,
+    "kulfi": 0.838,
+    "dal_makhani": 0.865
+   },
+   "coreml_fp16": {
+    "agrees_with_pytorch": 1.0,
+    "top1_on_sample": 0.942,
+    "n": 625
+   },
+   "degradations_top1": {
+    "clean": 0.9377,
+    "tight_crop": 0.8837,
+    "low_res_64px": 0.8405,
+    "jpeg_q15": 0.9269,
+    "blur_r2": 0.9085,
+    "dim_warm_light": 0.9371,
+    "tilt_25deg": 0.9352,
+    "all_combined": 0.5813
+   }
+  },
+  "122_dishes_shipped": {
+   "classes": 122,
+   "data": "25 Indian dishes (all photos) + 101 Food-101 classes (80 train, 10 val per class from its train split; 50 test per class from its validation split); burger/hamburger, pizza, samosa, fried rice merged",
+   "epochs": 5,
+   "train_size": 176,
+   "test_size": 224,
+   "lr": 0.0002,
+   "layer_decay": 0.8,
+   "train_images": 16287,
+   "val_images": 1805,
+   "test_images": 6424,
+   "test_top1_all": 0.7779,
+   "test_top3_all": 0.9041,
+   "indian_test": {
+    "n": 1574,
+    "top1": 0.9219,
+    "top3": 0.974
+   },
+   "food101_test_subset": {
+    "n": 4850,
+    "top1": 0.7309
+   },
+   "coreml_fp16": {
+    "agrees_with_pytorch": 0.998,
+    "top1_on_sample": 0.767,
+    "n": 3050
+   },
+   "per_class_top1": {
+    "apple_pie": 0.5,
+    "baby_back_ribs": 0.68,
+    "baklava": 0.88,
+    "beef_carpaccio": 0.9,
+    "beef_tartare": 0.54,
+    "beet_salad": 0.64,
+    "beignets": 0.92,
+    "bibimbap": 0.86,
+    "biryani": 0.933,
+    "bread_pudding": 0.4,
+    "breakfast_burrito": 0.34,
+    "bruschetta": 0.5,
+    "burger": 0.96,
+    "caesar_salad": 0.86,
+    "cannoli": 0.86,
+    "caprese_salad": 0.9,
+    "carrot_cake": 0.74,
+    "ceviche": 0.38,
+    "chai": 0.912,
+    "chapati": 0.831,
+    "cheese_plate": 0.8,
+    "cheesecake": 0.62,
+    "chicken_curry": 0.46,
+    "chicken_quesadilla": 0.78,
+    "chicken_wings": 0.78,
+    "chocolate_cake": 0.58,
+    "chocolate_mousse": 0.56,
+    "chole_bhature": 0.97,
+    "churros": 0.84,
+    "clam_chowder": 0.9,
+    "club_sandwich": 0.86,
+    "crab_cakes": 0.6,
+    "creme_brulee": 0.8,
+    "croque_madame": 0.88,
+    "cup_cakes": 0.96,
+    "dabeli": 0.85,
+    "dal": 0.925,
+    "dal_makhani": 0.846,
+    "deviled_eggs": 0.88,
+    "dhokla": 0.946,
+    "donuts": 0.76,
+    "dosa": 0.986,
+    "dumplings": 0.74,
+    "edamame": 1.0,
+    "eggs_benedict": 0.92,
+    "escargots": 0.72,
+    "falafel": 0.56,
+    "filet_mignon": 0.38,
+    "fish_and_chips": 0.9,
+    "foie_gras": 0.34,
+    "french_fries": 0.98,
+    "french_onion_soup": 0.88,
+    "french_toast": 0.68,
+    "fried_calamari": 0.74,
+    "fried_rice": 1.0,
+    "frozen_yogurt": 0.9,
+    "garlic_bread": 0.6,
+    "gnocchi": 0.72,
+    "greek_salad": 0.78,
+    "grilled_cheese_sandwich": 0.6,
+    "grilled_salmon": 0.58,
+    "guacamole": 0.94,
+    "gyoza": 0.82,
+    "hot_and_sour_soup": 0.96,
+    "hot_dog": 0.8,
+    "huevos_rancheros": 0.44,
+    "hummus": 0.5,
+    "ice_cream": 0.78,
+    "idli": 0.913,
+    "jalebi": 0.965,
+    "kathi_roll": 0.93,
+    "kofta": 0.767,
+    "kulfi": 0.703,
+    "lasagna": 0.62,
+    "lobster_bisque": 0.86,
+    "lobster_roll_sandwich": 0.82,
+    "macaroni_and_cheese": 0.72,
+    "macarons": 0.92,
+    "miso_soup": 0.84,
+    "momos": 0.909,
+    "mussels": 0.9,
+    "naan": 0.932,
+    "nachos": 0.64,
+    "omelette": 0.52,
+    "onion_rings": 1.0,
+    "oysters": 0.94,
+    "pad_thai": 0.96,
+    "paella": 0.66,
+    "pakora": 0.964,
+    "pancakes": 0.84,
+    "paneer_curry": 0.952,
+    "pani_puri": 1.0,
+    "panna_cotta": 0.62,
+    "pav_bhaji": 0.854,
+    "peking_duck": 0.64,
+    "pho": 0.94,
+    "pizza": 0.973,
+    "pork_chop": 0.48,
+    "poutine": 0.88,
+    "prime_rib": 0.76,
+    "pulled_pork_sandwich": 0.76,
+    "ramen": 0.8,
+    "ravioli": 0.32,
+    "red_velvet_cake": 0.86,
+    "risotto": 0.5,
+    "samosa": 0.857,
+    "sashimi": 0.88,
+    "scallops": 0.56,
+    "seaweed_salad": 0.88,
+    "shrimp_and_grits": 0.72,
+    "spaghetti_bolognese": 0.82,
+    "spaghetti_carbonara": 0.92,
+    "spring_rolls": 0.74,
+    "steak": 0.48,
+    "strawberry_shortcake": 0.74,
+    "sushi": 0.6,
+    "tacos": 0.56,
+    "takoyaki": 0.84,
+    "tiramisu": 0.82,
+    "tuna_tartare": 0.44,
+    "vada_pav": 0.923,
+    "waffles": 0.88
+   },
+   "log": [
+    {
+     "epoch": 1,
+     "val_top1": 0.4382,
+     "val_top3": 0.6066,
+     "loss": 3.791,
+     "min": 13.0
+    },
+    {
+     "epoch": 2,
+     "val_top1": 0.6925,
+     "val_top3": 0.8476,
+     "loss": 3.409,
+     "min": 25.7
+    },
+    {
+     "epoch": 3,
+     "val_top1": 0.7429,
+     "val_top3": 0.8842,
+     "loss": 1.918,
+     "min": 38.5
+    },
+    {
+     "epoch": 4,
+     "val_top1": 0.7723,
+     "val_top3": 0.9075,
+     "loss": 2.118,
+     "min": 51.2
+    },
+    {
+     "epoch": 5,
+     "val_top1": 0.7889,
+     "val_top3": 0.9152,
+     "loss": 2.198,
+     "min": 63.9
+    }
+   ]
+  }
+ }
+}

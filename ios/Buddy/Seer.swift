@@ -7,6 +7,29 @@ import MLXVLM
 import Tokenizers
 import UIKit
 
+/// Buddy's Hindi/English/Hinglish QLoRA adapter (training/bilingual_qlora). It was trained against the same 4-bit
+/// Gemma 4 E2B the phone runs, ships inside the app (BuddyAdapter/), and is attached to the model after it loads:
+/// no second model in memory, no extra download.
+enum TunedChat {
+    static var enabled: Bool { UserDefaults.standard.object(forKey: "tunedChat") as? Bool ?? true }
+    static var bundled: URL? {
+        guard let dir = Bundle.main.url(forResource: "BuddyAdapter", withExtension: nil),
+              FileManager.default.fileExists(atPath: dir.appendingPathComponent("adapters.safetensors").path) else { return nil }
+        return dir
+    }
+    /// Returns a status note, or nil when the adapter is switched off or not in this build.
+    static func attach(to c: ModelContainer) async -> String? {
+        guard enabled, let dir = bundled else { return nil }
+        do {
+            let adapter = try LoRAContainer.from(directory: dir)
+            try await c.perform { ctx in try ctx.model.load(adapter: adapter) }
+            return "Hindi/English tuning on"
+        } catch {
+            return "tuning not applied: \(error.localizedDescription)"
+        }
+    }
+}
+
 enum VisionModelChoice: String, CaseIterable, Identifiable, Codable {
     case qwen3VL4B = "Qwen3-VL 4B"
     case gemma4E2B = "Gemma 4 E2B"
@@ -75,6 +98,7 @@ final class Seer: ObservableObject {
         container = c
         ready = true
         status = "\(choice.rawValue) ready"
+        if choice == .gemma4E2B, let note = await TunedChat.attach(to: c) { status += " · \(note)" }
         return c
     }
 
@@ -120,6 +144,28 @@ extension FoodLog {
         analysing += 1
         defer { analysing -= 1 }
         let t0 = Date()
+        // First choice: SAM 2.1 segmentation + the fine-tuned dish classifier (small, fast, no 3.5 GB model).
+        // If it can't name any dish with confidence (e.g. noodles, not one of its 25 dishes), the open-vocabulary
+        // vision model below names the food, and this result is kept as the backup.
+        var onPhoneBackup: Meal?
+        if FoodVision.isAvailable {
+            do {
+                let r = try await Task.detached(priority: .userInitiated) { try FoodVision.shared.analyse(image) }.value
+                if !r.items.isEmpty {
+                    let meal = Meal(date: date, items: r.items, question: Self.oneQuestion(r.items), setting: "unknown",
+                                    scaleClues: r.note, photoFile: savePhoto(r.overlay ?? image),
+                                    latencyMs: r.ms, costINR: 0, model: "on-phone SAM 2.1 + food classifier")
+                    if !r.allUnsure {
+                        meals.insert(meal, at: 0)
+                        save()
+                        return
+                    }
+                    onPhoneBackup = meal
+                }
+            } catch {
+                lastError = "food vision: \(error.localizedDescription); trying the vision model"
+            }
+        }
         let photo = savePhoto(image)
         do {
             let raw = try await seer.ask(Self.onPhonePrompt + (hints.isEmpty ? "" : "\nNote: " + hints), image: image)
@@ -148,13 +194,19 @@ extension FoodLog {
                                       gramsLow: min(q(lo), q(g)), gramsHigh: max(q(hi), q(g)), confidence: 0.5,
                                       extraOil: 0, how: how, per100: per100))
             }
-            guard !items.isEmpty else { lastError = "No food found in the photo."; return }
+            guard !items.isEmpty else {
+                if let m = onPhoneBackup { meals.insert(m, at: 0); save(); return }
+                lastError = "No food found in the photo."; return
+            }
             let meal = Meal(date: date, items: items, question: Self.oneQuestion(items), setting: "unknown", scaleClues: "",
                             photoFile: photo, latencyMs: Int(Date().timeIntervalSince(t0) * 1000), costINR: 0,
                             model: "on-phone \(seer.choice.rawValue)")
             meals.insert(meal, at: 0)
             save()
-        } catch { lastError = "on-phone food: \(error.localizedDescription)" }
+        } catch {
+            if let m = onPhoneBackup { meals.insert(m, at: 0); save(); return }
+            lastError = "on-phone food: \(error.localizedDescription)"
+        }
     }
 
     static func isNotFood(_ name: String) -> Bool {
@@ -163,7 +215,7 @@ extension FoodLog {
                 "cutlery", "glass", "bottle", "table", "mug", "lid"].contains { n == $0 || n.hasPrefix($0 + " ") || n.hasSuffix(" " + $0) || n.hasSuffix(" " + $0 + "s") || n == $0 + "s" }
     }
 
-    static func quantize(_ g: Double) -> Double { let s = g < 100 ? 5.0 : 10.0; return max(s, (g / s).rounded() * s) }
+    nonisolated static func quantize(_ g: Double) -> Double { let s = g < 100 ? 5.0 : 10.0; return max(s, (g / s).rounded() * s) }
 
     /// Food not in INDB: ask the on-phone model for typical per-100 g values (marked as an estimate).
     func estimatePer100(_ name: String, seer: Seer) async throws -> Nutrients {

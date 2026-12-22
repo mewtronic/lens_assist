@@ -555,6 +555,7 @@ struct MeetingView: View {
 struct DashboardView: View {
     @EnvironmentObject var app: AppModel
     @EnvironmentObject var a: Assistant
+    @AppStorage("tunedChat") private var tunedChat = true
     @EnvironmentObject var brain: Brain
     @EnvironmentObject var ears: Ears
     @EnvironmentObject var voice: Voice
@@ -608,12 +609,25 @@ struct DashboardView: View {
                     Text(brain.status).font(.caption)
                     Text(ears.status).font(.caption)
                     if let t = brain.lastTokensPerSecond { Text(String(format: "Last generation: %.0f tok/s, first token %d ms", t, brain.lastFirstTokenMs ?? 0)).font(.caption) }
+                    Picker("Hindi voice", selection: $voice.hiVoiceID) {
+                        Text("Automatic").tag("")
+                        ForEach(Voice.choices(for: .hi), id: \.identifier) { v in Text(Voice.label(v)).tag(v.identifier) }
+                    }
+                    Picker("English and Hinglish voice", selection: $voice.enVoiceID) {
+                        Text("Automatic").tag("")
+                        ForEach(Voice.choices(for: .en), id: \.identifier) { v in Text(Voice.label(v)).tag(v.identifier) }
+                    }
+                    Button("Hear the voices") {
+                        voice.stop(); voice.speak("नमस्ते, मैं बडी हूँ।", lang: .hi); voice.speak("Hi, I'm Buddy. Kaise ho?", lang: .hinglish)
+                    }
                     Text("Voices: " + voice.voiceNames.map { "\($0.key): \($0.value)" }.sorted().joined(separator: ", ")).font(.caption2)
+                    Text("Siri's voices (Voice 1, Voice 2…) are listed only if iOS offers them to apps. Better voices: Settings › Accessibility › Spoken Content › Voices › Hindi or English (India) › download an Enhanced or Premium voice.").font(.caption2)
                     Button("Prepare for airplane mode") { Task { await app.prepareOffline() } }
                     if !app.prepStatus.isEmpty { Text(app.prepStatus).font(.caption) }
                 }
                 Section("Settings") {
-                    Toggle("Reply in English only (understands Hindi and Hinglish)", isOn: $a.englishOnly)
+                    Toggle("Reply in English only (off: reply in the user's language)", isOn: $a.englishOnly)
+                    Toggle("Hindi/English tuned chat (QLoRA adapter, applies on next app start)", isOn: $tunedChat)
                     Text("Memory Buddy can still use on this iPhone: \(MemoryGuard.gb(MemoryGuard.availableGB))").font(.caption)
                     Toggle("Allow paid web search (Nova, ₹2.8 per search)", isOn: $a.allowPaidSearch)
                     Stepper(String(format: "Chat budget ₹%.2f", a.ledger.budgetINR), value: $a.ledger.budgetINR, in: 0.25...10, step: 0.25)

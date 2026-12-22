@@ -1,0 +1,31 @@
+# QLoRA for Buddy's on-phone chat model: trained against the exact 4-bit checkpoint the iPhone runs, so the
+# adapter needs no precision conversion and mlx-swift-lm (LoRAContainer) loads it onto the phone's Gemma 4 E2B.
+model: mlx-community/gemma-4-e2b-it-4bit
+train: true
+data: data
+adapter_path: adapters
+fine_tune_type: lora
+num_layers: 16                 # last 16 of 35 decoder layers
+lora_parameters:
+  rank: 16
+  scale: 20.0
+  dropout: 0.05
+  # Pinned so the phone adapts exactly the same modules (Gemma4 KV-shared layers have no k/v_proj; both sides skip them).
+  keys: ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
+         "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
+mask_prompt: true              # learn only Buddy's replies, not the prompt
+batch_size: 4
+iters: 700
+learning_rate: 1.0e-4
+lr_schedule:
+  name: cosine_decay
+  warmup: 30
+  warmup_init: 1.0e-6
+  arguments: [1.0e-4, 700, 1.0e-5]
+max_seq_length: 768
+grad_checkpoint: true
+steps_per_report: 20
+steps_per_eval: 100
+val_batches: 25
+save_every: 100
+seed: 7

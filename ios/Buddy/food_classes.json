@@ -1,0 +1,31 @@
+{
+  "_about": "Classifier label -> INDB row (food_code) or a marked estimate. g_per_cm2: grams per cm2 of food seen from above (used when a plate gives the scale). serving_g: a typical serving when there is no scale. parts: a dish the classifier sees as one plate but INDB lists as two.",
+  "plate_cm": 28,
+  "classes": {
+    "biryani":       {"name": "Vegetable biryani", "code": "ASC123", "g_per_cm2": 1.6, "serving_g": 250},
+    "burger":        {"name": "Vegetable burger", "code": "ASC375", "g_per_cm2": 2.0, "serving_g": 150},
+    "chai":          {"name": "Hot tea (chai)", "code": "ASC001", "g_per_cm2": 3.0, "serving_g": 150},
+    "chapati":       {"name": "Chapati/Roti", "code": "ASC096", "g_per_cm2": 0.2, "serving_g": 35, "piece_g": 35},
+    "chole_bhature": {"name": "Chole bhature", "parts": [{"code": "ASC162", "name": "Chickpeas curry (chole)", "share": 0.55}, {"code": "ASC143", "name": "Bhatura", "share": 0.45}], "g_per_cm2": 1.2, "serving_g": 270},
+    "dabeli":        {"name": "Dabeli", "estimate": {"kcal": 230, "protein_g": 5, "carb_g": 35, "fat_g": 8, "fibre_g": 3}, "g_per_cm2": 1.4, "serving_g": 120},
+    "dal":           {"name": "Dal (dhuli moong)", "code": "ASC151", "g_per_cm2": 2.0, "serving_g": 150},
+    "dal_makhani":   {"name": "Dal makhani", "code": "OSR139", "g_per_cm2": 2.0, "serving_g": 150},
+    "dhokla":        {"name": "Dhokla", "code": "ASC474", "g_per_cm2": 1.1, "serving_g": 100},
+    "dosa":          {"name": "Masala dosa", "code": "ASC146", "g_per_cm2": 0.3, "serving_g": 150},
+    "fried_rice":    {"name": "Chinese fried rice", "code": "ASC129", "g_per_cm2": 1.6, "serving_g": 200},
+    "idli":          {"name": "Idli", "code": "ASC144", "g_per_cm2": 0.9, "serving_g": 80, "piece_g": 40},
+    "jalebi":        {"name": "Jalebi", "estimate": {"kcal": 400, "protein_g": 2, "carb_g": 65, "fat_g": 15, "fibre_g": 0.5}, "g_per_cm2": 0.6, "serving_g": 60},
+    "kathi_roll":    {"name": "Paneer kaathi roll", "code": "ASC149", "g_per_cm2": 1.5, "serving_g": 180},
+    "kofta":         {"name": "Lauki kofta curry", "code": "ASC205", "g_per_cm2": 2.0, "serving_g": 150},
+    "kulfi":         {"name": "Kulfi", "code": "ASC321", "g_per_cm2": 1.5, "serving_g": 70},
+    "momos":         {"name": "Veg momos (steamed)", "estimate": {"kcal": 170, "protein_g": 6, "carb_g": 25, "fat_g": 5, "fibre_g": 2}, "g_per_cm2": 1.1, "serving_g": 150, "piece_g": 25},
+    "naan":          {"name": "Naan", "code": "ASC142", "g_per_cm2": 0.45, "serving_g": 90, "piece_g": 90},
+    "pakora":        {"name": "Onion pakora", "code": "ASC352", "g_per_cm2": 1.0, "serving_g": 80},
+    "paneer_curry":  {"name": "Kadhai paneer", "code": "ASC226", "g_per_cm2": 2.0, "serving_g": 150},
+    "pani_puri":     {"name": "Pani puri", "estimate": {"kcal": 190, "protein_g": 4, "carb_g": 30, "fat_g": 6, "fibre_g": 2}, "g_per_cm2": 1.0, "serving_g": 100},
+    "pav_bhaji":     {"name": "Pav bhaji", "code": "OSR112", "g_per_cm2": 1.8, "serving_g": 200},
+    "pizza":         {"name": "Cheese pizza", "code": "ASC376", "g_per_cm2": 0.6, "serving_g": 150},
+    "samosa":        {"name": "Potato samosa", "code": "ASC361", "g_per_cm2": 1.2, "serving_g": 80, "piece_g": 60},
+    "vada_pav":      {"name": "Vada pav", "estimate": {"kcal": 290, "protein_g": 7, "carb_g": 40, "fat_g": 11, "fibre_g": 3}, "g_per_cm2": 1.6, "serving_g": 140}
+  }
+}

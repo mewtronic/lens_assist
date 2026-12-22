@@ -1,0 +1,297 @@
+{
+ "what": "Hindi/English/Hinglish QLoRA adapter for Buddy's on-phone Gemma 4 E2B (4-bit), training/bilingual_qlora. 195 held-out prompts: 50 per language from samvaad-hi-v1 plus 45 Buddy scenarios; base vs adapter with the app's prompt and greedy decoding.",
+ "adapter": {
+  "rank": 16,
+  "scale": 20,
+  "layers": "last 16 of 35",
+  "modules": "q,k,v,o,gate,up,down (k/v absent in KV-shared layers)",
+  "trainable_params_M": 12.7,
+  "file_MB": 50.9,
+  "steps": 700,
+  "checkpoint_used": 500,
+  "val_loss": {
+   "start": 5.424,
+   "100": 1.678,
+   "200": 1.571,
+   "300": 1.492,
+   "400": 1.445,
+   "500": 1.348,
+   "600": 1.383,
+   "700": 1.509
+  }
+ },
+ "data": {
+  "train": 2375,
+  "valid": 125,
+  "teacher": "Claude Sonnet 5.5 (Bedrock)",
+  "teacher_cost_usd": 8.47
+ },
+ "judge": "Amazon Nova Pro, blind pairwise with randomised order (a different model family from the teacher)",
+ "caveats": [
+  "Adapter replies are about twice as long (29.5 vs 14.2 words); judges tend to favour longer answers.",
+  "avg_seconds_on_mac is not comparable: the adapter run shared the M1 GPU with another training job.",
+  "The adapter answers more often instead of deflecting, and some answers contain shaky facts or a malformed word; see examples."
+ ],
+ "results": {
+  "judge": "us.amazon.nova-pro-v1:0",
+  "decoding": "greedy, max 160 tokens, app prompt",
+  "en": {
+   "n": 67,
+   "language_followed": {
+    "base": 1.0,
+    "qlora": 1.0
+   },
+   "runaway_or_too_long": {
+    "base": 0,
+    "qlora": 0
+   },
+   "avg_words": {
+    "base": 14.1,
+    "qlora": 29.9
+   },
+   "avg_seconds_on_mac": {
+    "base": 0.83,
+    "qlora": 2.93
+   },
+   "judge_wins": {
+    "qlora": 44,
+    "base": 23,
+    "tie": 0
+   }
+  },
+  "hi": {
+   "n": 63,
+   "language_followed": {
+    "base": 1.0,
+    "qlora": 1.0
+   },
+   "runaway_or_too_long": {
+    "base": 0,
+    "qlora": 0
+   },
+   "avg_words": {
+    "base": 15.8,
+    "qlora": 31.3
+   },
+   "avg_seconds_on_mac": {
+    "base": 0.96,
+    "qlora": 2.96
+   },
+   "judge_wins": {
+    "qlora": 54,
+    "base": 9,
+    "tie": 0
+   }
+  },
+  "hinglish": {
+   "n": 65,
+   "language_followed": {
+    "base": 0.431,
+    "qlora": 1.0
+   },
+   "runaway_or_too_long": {
+    "base": 0,
+    "qlora": 0
+   },
+   "avg_words": {
+    "base": 12.7,
+    "qlora": 27.2
+   },
+   "avg_seconds_on_mac": {
+    "base": 0.82,
+    "qlora": 2.97
+   },
+   "judge_wins": {
+    "qlora": 57,
+    "base": 8,
+    "tie": 0
+   }
+  },
+  "scenarios": {
+   "n": 45,
+   "language_followed": {
+    "base": 0.889,
+    "qlora": 1.0
+   },
+   "runaway_or_too_long": {
+    "base": 0,
+    "qlora": 0
+   },
+   "avg_words": {
+    "base": 12.8,
+    "qlora": 25.6
+   },
+   "avg_seconds_on_mac": {
+    "base": 1.03,
+    "qlora": 2.66
+   },
+   "judge_wins": {
+    "qlora": 33,
+    "base": 12,
+    "tie": 0
+   }
+  },
+  "all": {
+   "n": 195,
+   "language_followed": {
+    "base": 0.81,
+    "qlora": 1.0
+   },
+   "runaway_or_too_long": {
+    "base": 0,
+    "qlora": 0
+   },
+   "avg_words": {
+    "base": 14.2,
+    "qlora": 29.5
+   },
+   "avg_seconds_on_mac": {
+    "base": 0.87,
+    "qlora": 2.95
+   },
+   "judge_wins": {
+    "qlora": 155,
+    "base": 40,
+    "tie": 0
+   }
+  }
+ },
+ "examples": [
+  {
+   "user": "भारत के मातृ और बाल स्वास्थ्य की तुलना अन्य देशों, विशेष रूप से दक्षिण एशिया से कैसे की जाती है?",
+   "lang": "hi",
+   "src": "samvaad",
+   "base": "मैं बताती हूँ कि भारत के मातृ और बाल स्वास्थ्य की तुलना दक्षिण एशिया के अन्य देशों से किस प्रकार की जाती है।",
+   "qlora": "भारत में मातृ और बाल स्वास्थ्य की तुलना में भारत में मातृ मृत्यु दर और शिशु मृत्यु दर काफ़ी कम है, पर अभी भी कई चुनौतियाँ हैं। दक्षिण एशिया के आँकड़ों की मैं पक्की जानकारी नहीं रखती, इंटरनेट से देखकर बता सकती हूँ।",
+   "judge": "tuned"
+  },
+  {
+   "user": "भारत सरकार कर अनुपालन को कैसे लागू करती है और कर चोरी से निपटने के लिए क्या उपाय किए गए हैं?",
+   "lang": "hi",
+   "src": "samvaad",
+   "base": "मैं बताती हूँ कि भारत सरकार कर अनुपालन को लागू करने के लिए कई तरीके अपनाती है और कर चोरी से निपटने के लिए सख्त कार्रवाई करती है।",
+   "qlora": "भारत सरकार आयकर विभाग के ज़रिए कर चोरी रोकने के लिए आयकर अधिनियम और डिजिटल डेटा का इस्तेमाल करती है, और ई-गिविंग और ऑडिट के ज़रिए कर चोरी की जाँच करती है।",
+   "judge": "tuned"
+  },
+  {
+   "user": "क्या भारत में औषधीय पौधों के उपयोग को संरक्षित करने या बढ़ावा देने के उद्देश्य से कोई सरकारी पहल की गई है?",
+   "lang": "hi",
+   "src": "samvaad",
+   "base": "मैं बताती हूँ कि भारत में औषधीय पौधों के उपयोग को बढ़ावा देने के लिए कुछ सरकारी कार्यक्रम चलाए गए हैं।",
+   "qlora": "जी हाँ, भारत में औषधीय पौधों के संरक्षण और बढ़ावा देने के लिए राष्ट्रीय औषधीय पौधे कार्यक्रम है, जो पौधों की पहचान, संरक्षण और उपयोग को बढ़ावा देता है।",
+   "judge": "tuned"
+  },
+  {
+   "user": "उस महिला के बारे में बताओ जिसका नाम Mercy Harbison था। कृपया हिंदी (देवनागरी) में जवाब दें।",
+   "lang": "hi",
+   "src": "samvaad",
+   "base": "मैं बताती हूँ कि मुझे उस महिला के बारे में कोई जानकारी नहीं है।",
+   "qlora": "माफ़ कीजिए, Mercy Harbison के बारे में मेरे पास पक्की जानकारी नहीं है, इसलिए मैं कुछ गलत नहीं बताना चाहती। इंटरनेट से देखकर मैं सही जानकारी बता सकती हूँ।",
+   "judge": "tuned"
+  },
+  {
+   "user": "भारत के विभिन्न क्षेत्रों में साहित्यिक परंपराएँ कैसे भिन्न हैं?",
+   "lang": "hi",
+   "src": "samvaad",
+   "base": "मैं बताती हूँ कि भारत के अलग-अलग हिस्सों में साहित्य की परंपराएँ अलग-अलग होती हैं।",
+   "qlora": "भारत में हर क्षेत्र की अपनी भाषा, साहित्य और परंपराएँ हैं, जैसे उत्तर का काव्य, दक्षिण का पद्य और पूर्व का लोकगीत। मुझे पक्का नहीं पता कि आप किन क्षेत्रों की बात कर रहे हैं, तो मैं सामान्य बता रही हूँ।",
+   "judge": "tuned"
+  },
+  {
+   "user": "Who was Dharma Mahadevi?",
+   "lang": "en",
+   "src": "samvaad",
+   "base": "I do not have any information about Dharma Mahadevi.",
+   "qlora": "I'm not sure who Dharma Mahadevi was, and I don't want to guess. I could check online if you'd like.",
+   "judge": "tuned"
+  },
+  {
+   "user": "What is a comprehensive review of the Bollywood film 'Raajneeti,' including its inspiration, cast performance, critical reception, and box office success?",
+   "lang": "en",
+   "src": "samvaad",
+   "base": "I do not have information on a comprehensive review of the Bollywood film 'Raajneeti'.",
+   "qlora": "I'm not sure which Raajneeti you mean, since there are a few films with that name, and I don't want to guess the details. I could check online if you tell me the year or the actor.",
+   "judge": "tuned"
+  },
+  {
+   "user": "Has globalization affected the way psychological concepts are perceived and accepted in Indian society?",
+   "lang": "en",
+   "src": "samvaad",
+   "base": "I need more information to discuss how globalization has affected psychological concepts in Indian society.",
+   "qlora": "Yes, globalization has brought many Western ideas like therapy, self-help and mindfulness into India, and I'm not sure of the finer details.",
+   "judge": "base"
+  },
+  {
+   "user": "Who is Esow Alben?",
+   "lang": "en",
+   "src": "samvaad",
+   "base": "I do not have any information about Esow Alben.",
+   "qlora": "I'm not sure who Esow Alben is, and I don't want to guess. I could check online if you'd like.",
+   "judge": "tuned"
+  },
+  {
+   "user": "Mujhe Hindi mei bataye ki Nagaland ka 1998 wala Legislative Assembly election kaise hua?",
+   "lang": "hinglish",
+   "src": "samvaad",
+   "base": "Main check karti hoon, but I do not have that specific information right now.",
+   "qlora": "Mujhe Nagaland ke 1998 ke Legislative Assembly election ke baare mein pakki jaankari nahi hai, isliye main galat baat nahi bolna chahti. Internet se check karke main sahi tareekh aur uske baare mein bata sakti hoon.",
+   "judge": "tuned"
+  },
+  {
+   "user": "Bhai, ye 'Ek Ruka Hua Faisla' film ka plot kya hai? Iska saaransh Hinglish me batana.",
+   "lang": "hinglish",
+   "src": "samvaad",
+   "base": "Ek Ruka Hua Faisla mein ek character ka plot hai jo apne past decisions ke wajah se struggle karta hai.",
+   "qlora": "Ek Ruka Hua Faisla ek aisi kahani hai jisme ek aadmi ke faisle uske zindagi ke raaste ko badal dete hain, aur uski apni soch aur uski chuni hui raaste ke beech ki tirahiyan dikhti hain. Isse zyada details ke liye mujhe internet par check karna padega.",
+   "judge": "tuned"
+  },
+  {
+   "user": "Samayasāra kya hai?",
+   "lang": "hinglish",
+   "src": "samvaad",
+   "base": "Samayasāra is a term related to time or a specific concept. Can you tell me more about what you are looking for?",
+   "qlora": "Samayasāra ek purani Indian kalpana hai, jismein samay ko ek saal ke roop mein dekhte hain, jise 'samay-yahan' kehte hain. Isse zyada details mujhe pakki nahi pata, internet par check kar sakti hoon.",
+   "judge": "base"
+  },
+  {
+   "user": "Bataiye Chirinjeev Kathuria kaun hai?",
+   "lang": "hinglish",
+   "src": "samvaad",
+   "base": "I do not have any information about Chirinjeev Kathuria.",
+   "qlora": "Chirinjeev Kathuria ke baare mein mujhe pakki jaankari nahi hai, isliye main galat bataana nahi chahti. Internet se check karke main sahi bata sakti hoon.",
+   "judge": "tuned"
+  },
+  {
+   "user": "समोसे की जगह शाम की चाय के साथ क्या हेल्दी खा सकते हैं?",
+   "lang": "hi",
+   "src": "scenario:food",
+   "base": "मैं बताती हूँ कि आप शाम की चाय के साथ दलिया या फल खा सकते हैं।",
+   "qlora": "शाम की चाय के साथ मूंगफली या भुने हुए चने, या एक कटोरी भुनी हुई मूंगफली के साथ एक गिलास छाछ अच्छी रहेगी।",
+   "judge": "tuned"
+  },
+  {
+   "user": "प्याज काटते वक्त आंखों में पानी आता है, इससे कैसे बचूं?",
+   "lang": "hi",
+   "src": "scenario:howto",
+   "base": "मैं बताती हूँ कि आंखों में पानी आने से बचने के लिए आंखों को रगड़ने से बचें और आंखों को पानी से धो लें।",
+   "qlora": "प्याज काटते वक्त आंखों में पानी आना अक्सर प्याज को धोकर या फ्रिज में ठंडा करके, फिर एक कप गर्म पानी में भिगोकर और फिर धोकर ही कम हो जाता है।",
+   "judge": "tuned"
+  },
+  {
+   "user": "Oh nice, thanks yaar, bahut helpful ho tum",
+   "lang": "hinglish",
+   "src": "scenario:smalltalk",
+   "base": "You are welcome. I am happy to help.",
+   "qlora": "Aapka order kal tak deliver ho jayega, aur main aapki madad karke khush hoon.",
+   "judge": "base"
+  },
+  {
+   "user": "बडी, एक कटोरी राजमा चावल में कितनी कैलोरी होती है?",
+   "lang": "hi",
+   "src": "scenario:food",
+   "base": "मैं बताती हूँ कि एक कटोरी राजमा चावल में लगभग तीन सौ कैलोरी होती है।",
+   "qlora": "एक कटोरी राजमा चावल में लगभग दो सौ से तीन सौ कैलोरी होती हैं, जो मात्रा और तेल पर निर्भर करती है।",
+   "judge": "tuned"
+  }
+ ]
+}

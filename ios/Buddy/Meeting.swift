@@ -254,13 +254,36 @@ final class MeetingRecorder: ObservableObject {
         }
     }
 
-    /// Download and load the diarisation models once, while online, so the meeting itself needs no network.
+    /// Load the diarisation models once. They ship inside the app (already compiled for Core ML), so a meeting
+    /// never waits on, or is broken by, a half-finished download. Concurrent callers share one load.
     func prepare() async throws {
-        if speakerKit == nil {
-            let sk = try await SpeakerKit(PyannoteConfig(download: true, load: true, verbose: false))
+        if speakerKit != nil { return }
+        if let pending = speakerLoad { return try await pending.value }
+        let task = Task { @MainActor in
+            defer { self.speakerLoad = nil }
+            let sk = try await SpeakerKit(Self.speakerConfig())
             try await sk.ensureModelsLoaded()
-            speakerKit = sk
+            self.speakerKit = sk
         }
+        speakerLoad = task
+        try await task.value
+    }
+
+    private var speakerLoad: Task<Void, Error>?
+
+    /// The bundled models if present; otherwise (a build without them) download into a folder of our own.
+    private static func speakerConfig() -> PyannoteConfig {
+        if let bundled = Bundle.main.url(forResource: "speakerkit", withExtension: nil),
+           FileManager.default.fileExists(atPath: bundled.appendingPathComponent(
+               "speaker_segmenter/pyannote-v3/W8A16/SpeakerSegmenter.mlmodelc/coremldata.bin").path) {
+            // Remove any half-downloaded copy left by older builds (the cause of "compile the model" errors).
+            let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            try? FileManager.default.removeItem(at: docs.appendingPathComponent("huggingface/models/argmaxinc/speakerkit-coreml"))
+            return PyannoteConfig(modelDownloadConfig: ModelDownloadConfig(modelRepo: "argmaxinc/speakerkit-coreml",
+                                                                           modelFolder: bundled.path),
+                                  download: false, load: true, verbose: false)
+        }
+        return PyannoteConfig(download: true, load: true, verbose: false)
     }
 
     func start() async {

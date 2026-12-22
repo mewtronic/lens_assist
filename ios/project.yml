@@ -33,6 +33,20 @@ targets:
       - path: ../indian_dishes_nutrition_per100g.csv
         buildPhase: resources
         optional: true
+      # Speaker-separation models, shipped in the app (fetched by scripts/fetch_speaker_models.sh).
+      - path: SpeakerModels/speakerkit
+        type: folder
+        buildPhase: resources
+      # On-phone food models (SAM 2.1 tiny + dish classifier), compiled by scripts/fetch_food_models.sh.
+      - path: FoodModelsCompiled/FoodModels
+        type: folder
+        buildPhase: resources
+        optional: true
+      # Buddy's Hindi/English QLoRA adapter (training/bilingual_qlora), loaded onto Gemma 4 E2B at runtime.
+      - path: BuddyAdapter
+        type: folder
+        buildPhase: resources
+        optional: true
     dependencies:
       - package: BuddyCore
       - package: mlx-swift-lm

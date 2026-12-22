@@ -3,7 +3,7 @@
 Buddy is a native iPhone app (Swift, SwiftUI) that answers three Lenskart Vision Hack briefs with one set of on-phone models:
 
 1. **Voice assistant, online or offline.** Talks in Hindi, English and Hinglish. Answers on the phone by default and goes to the cloud only for live information or hard reasoning. PINs, OTPs and passwords never leave the phone. Every cloud call is logged with its cost.
-2. **Food log from one photo.** Finds each item on the plate, estimates grams with an honest range, and takes the nutrition from the shared INDB table. Works offline with an on-phone vision model. A cloud model is available as an opt-in switch when online.
+2. **Food log from one photo.** Finds each item on the plate (SAM 2.1) and names it from about 3,100 dishes worldwide (MobileCLIP matcher plus a fine-tuned ConvNeXt-Tiny). It estimates grams with an honest range, using a bank card or the plate for scale, and gives calories per item and per main ingredient. Nutrition comes from the shared INDB table where it has the dish. Works offline; a cloud model is an opt-in switch when online.
 3. **Meeting notes, fully offline.** Live transcription, who-said-what, summary, decisions and action items (owner and due date), all on the phone in airplane mode.
 
 ## How it works
@@ -69,18 +69,33 @@ Chat cloud turns cost about ₹0.006–0.04 each, so a 15-turn conversation with
 5. Log tab: every cloud call, exactly what was sent, cost in ₹ against the ₹1 budget.
 
 ## Models and licences
-Apple Speech framework (on-device), Qwen3 / Qwen3-VL (Apache 2.0), Gemma 4 (Gemma terms), LFM2.5 (LFM licence), Whisper (MIT) via WhisperKit (MIT), SpeakerKit / pyannote (MIT), MLX Swift (MIT). Nutrition: Indian Nutrient Databank (INDB), as provided by the organisers (not redistributed here).
+- **Speech:** Apple Speech framework (on-device), Whisper (MIT) via WhisperKit (MIT).
+- **Language and vision models:** Qwen3 / Qwen3-VL (Apache 2.0), Gemma 4 (Gemma terms), LFM2.5 (LFM licence), MLX Swift (MIT).
+- **Speaker separation:** SpeakerKit / pyannote (MIT); Argmax's compiled models [speakerkit-coreml](https://huggingface.co/argmaxinc/speakerkit-coreml) (CC BY 4.0) are bundled in the app.
+- **Food photos:**
+  - SAM 2.1 tiny for Core ML by Apple ([apple/coreml-sam2.1-tiny](https://huggingface.co/apple/coreml-sam2.1-tiny), Apache 2.0).
+  - Dish classifier: ConvNeXt-Tiny with DINOv3 weights (Meta, DINOv3 License) via timm. It is fine-tuned on rajistics/indian_food_images and bharat-raghunathan/indian-foods-dataset (CC0) plus Food-101 (ethz/food101, research dataset). The ablation baseline, MobileNetV4 (Apache 2.0), is fine-tuned on the same Indian data. Training images are not redistributed, and the fine-tuned weights are built from `training/`, not committed.
+  - Dish matcher: MobileCLIP-S2 by Apple ([apple/coreml-mobileclip](https://huggingface.co/apple/coreml-mobileclip), Apple sample-code licence), downloaded at build time. The dish list comes from Wikidata (CC0).
+- **Chat fine-tuning data:** sarvamai/samvaad-hi-v1 (Apache 2.0) and Abhishekcr448/Hinglish-Everyday-Conversations-1M (MIT).
+- **Nutrition:** Indian Nutrient Databank (INDB), as provided by the organisers (not redistributed here).
 
 ## Known limits
 
 - No wake word yet: tap the mic to talk (see Future work).
 - Speaker separation runs after the meeting stops; live words are shown without labels until then.
-- On-phone food analysis is less accurate than the cloud model, and items not in INDB get model-estimated per-100 g values (marked "estimate").
+- The on-phone food log names about 3,100 dishes. Only 122 of them have training photos; the rest are matched by description, so they are less reliable (see the accuracy figures above).
+- Portions come from area on the plate (no depth), so the range is shown.
+- Dishes outside INDB use typical-recipe values marked "estimate".
 - AVSpeechSynthesizer voices are the most consistent offline option. They are less natural than neural cloud TTS, but they sound the same online and offline.
 
-## Replies in English, input in any of the three languages
+## Replies in the user's language
 
-By default (Log → "Reply in English only") Buddy understands English, Hindi and Hinglish and always answers in English, on the phone and in the cloud (`reply_language: "en"`). Turn it off to answer in the user's language (feminine Hindi/Hinglish persona).
+Buddy replies in whatever language the user speaks:
+- Hindi gets a Hindi reply, in Devanagari on screen and with a Hindi voice.
+- English gets an English reply.
+- Hinglish gets a Hinglish reply.
+
+Hindi and Hinglish replies use the feminine persona. This works the same on the phone and in the cloud. The on-phone model has a Hindi/English/Hinglish QLoRA adapter (see Techniques). Log → "Reply in English only" switches to always answering in English (`reply_language: "en"` in the cloud).
 
 ## Meetings: separate video and audio
 
@@ -134,20 +149,57 @@ Say "record this meeting" / "meeting record karo" or "log my lunch" / "khana log
   - A 16 kHz copy of the audio is kept for speaker separation after the meeting.
   - Meetings over 2,200 words are summarised part by part and the parts are then merged (map-reduce), so memory stays flat.
 
-### Fine-tuning: Hinglish QLoRA (experiment)
-- **Training.** A LoRA adapter (rank 8, 8 layers, 3.4M parameters) was trained on the 4-bit Gemma 4 E2B with `mlx_lm.lora`, which makes it QLoRA.
+### Food photos on the phone: SAM 2.1 + about 3,100 dishes + a fine-tuned ConvNeXt-Tiny
+This is the first choice for a meal photo. It needs no 3.5 GB model and no internet. Code is in `ios/Buddy/FoodVision.swift`. Training is in [`training/food_classifier`](training/food_classifier/README.md) (the fine-tuned classifier) and [`training/food_embed`](training/food_embed/README.md) (the dish list and matcher).
+
+1. **Segment (SAM 2.1 tiny, Apple's Core ML export, FP16, 77 MB).**
+   - The photo is encoded once. A 6×6 grid of point prompts then runs through the light prompt encoder and mask decoder, and all 3 masks per point are kept.
+   - Near-identical masks are clustered. A region is kept if SAM is confident and the mask is stable, or if 3 or more separate points agree on it.
+   - SAM gives textured food low confidence. On the noodles sample it scored 0.01–0.78 and lost to tiny chicken pieces, but six points agreed on the same mask.
+   - Masks touching 3 or more image edges are background (table, floor).
+2. **Is it food?** Apple's on-device scene classifier (Vision, 1,303 labels) checks each region. On the organisers' sample photos it scored hands, phone, mug, napkin, tape and lids at 0.00–0.02 for "food", and the momo box (0.33, "dumpling") and noodle bowl (0.23) higher.
+3. **Which dish? About 3,100 of them.**
+   - **Dish list: 3,096 common dishes.**
+     - The top cuisines of every continent (22 in Asia, 15 in Europe, 12 in Africa, 9 in North America, 7 in South America, 3 in Oceania) come from Wikidata (CC0), ranked by Wikipedia coverage. India is covered in depth, with 259 dishes.
+     - Claude Sonnet 5.5 checked each entry once (about $12). It added a Hindi name, a typical serving, nutrition per 100 g, grams per cm² and the main ingredients.
+   - **Matcher.**
+     - Apple's Core ML MobileCLIP-S2 image encoder (FP16) embeds each food region. One matrix multiply compares it with 3,096 precomputed dish vectors: the dish name and look, plus photo prototypes for the 122 dishes we have photos of.
+     - Choosing among all 3,096 dishes, top-1 is **70.3%** on the Indian test photos and **63.3%** on the 25,250 Food-101 test photos (top-5: 84.5% and 82.7%).
+     - The same vectors score 88.5% on the usual 101-way Food-101 test. The most common misses are variants of the right dish, for example Ramen → Kagoshima ramen.
+   - **Fine-tuned classifier: ConvNeXt-Tiny.**
+     - DINOv3-pretrained, 28M parameters, fine-tuned with phone-camera augmentation on **122 dishes we have photos of** (25 Indian + 97 Food-101), and exported to Core ML (FP16, normalisation built in).
+     - On 1,574 Indian test photos it scores **92.2%** top-1 (97.4% top-3), choosing among all 122 dishes. On 4,850 Food-101 test photos it scores 73.1%, from only 80 training photos per dish. Core ML agrees with PyTorch on 99.8% of 3,050 photos.
+     - When it is at least 30% sure, it decides the dish; otherwise the matcher does. This threshold was chosen on validation photos. Combined, **91.0%** of the Indian test photos and **73.4%** of the 25,250 Food-101 test photos are named exactly right out of all 3,096 dishes (matcher alone: 70.3% and 63.3%). These test photos are all of dishes the classifier knows. For other dishes the matcher decides, so the app says "sure" only when the two models agree or the classifier is at least 50% sure.
+   - **Model comparison** on the same 25 Indian dishes: ConvNeXt-Tiny scores **93.8%** top-1 against MobileNetV4's 89.3% (53 MB vs 16 MB on the phone).
+   - - **Augmentation ablation.** The augmentation costs 1.7 points on clean web photos. It gains 13–16 points on blurry or 64 px crops, and lifts accuracy from 22% to 47% when crop, dim light, low resolution, blur and JPEG are combined (`evals/food_classifier.json`).
+4. **Grams, calories and ingredients for each component.** Each food region on the plate is one component.
+   - **Scale from a reference object.** A bank or ID card (ISO ID-1, 8.56 × 5.40 cm) lying next to the plate is found with Vision's rectangle detector and gives real cm². Without a card, a found plate is assumed to be 28 cm across. Without either, the app uses typical servings.
+   - **Grams:** area (cm²) × the dish's grams per cm², or pieces × piece weight. The range is ±25% with a card, ±35% with a plate and ±45% for a typical serving.
+   - **Calories:** shown for each component, then for its main ingredients, for example "… · 54 kcal broth · 158 kcal wheat noodles …". The meal total adds up the components. Ingredient figures are typical-recipe estimates and may not add up exactly to the dish.
+   - **Nutrition source:** INDB rows (the organisers' table) for South Asian dishes. Other dishes use typical values, marked "estimate".
+   - The saved photo shows the measured regions tinted.
+5. **Open-set fallback.** If no dish is recognised with confidence, the on-phone vision model (Gemma) names the food, and the on-phone result is kept as a backup.
+
+### Fine-tuning: Hindi + English + Hinglish QLoRA (shipped in the app)
+- **What.** A LoRA adapter (rank 16, last 16 of 35 layers, 12.7M parameters, 50.9 MB) trained with `mlx_lm.lora` on the exact 4-bit Gemma 4 E2B the phone runs, which makes it QLoRA.
+- **On the phone.** The app loads it at start-up with mlx-swift-lm's `LoRAContainer` and attaches it to the same Gemma it uses for chat and vision. There's no second model and no fused 3 GB copy. Settings has a switch for it, and the status line says whether it attached.
 - **Data.**
-  - Inputs: 700 real Hinglish messages from an open MIT-licensed dataset.
-  - Replies: Buddy-style English and Hinglish answers written by Claude Haiku 5.5 on Bedrock, for ₹8.
-- **Results** on 30 held-out messages:
-  - Validation loss went from 4.72 to 1.41.
-  - Hinglish replies came back in Hinglish 100% of the time, against 77% for the base model.
-  - A blind judge preferred the adapter 23–7 (English replies) and 20–10 (Hinglish replies).
-  - Adapter replies were about 2.6× longer, and the judge comes from the same model family as the teacher.
-- The adapter is not shipped in the demo build. Details, scripts and caveats are in [`training/hinglish_qlora`](training/hinglish_qlora/README.md); results are in [`evals/qlora_hinglish.json`](evals/qlora_hinglish.json).
+  - Prompts: 2,300 real Hindi, English and Hinglish messages (samvaad-hi-v1, Apache-2.0; Hinglish-Everyday-Conversations, MIT) plus 279 Buddy scenarios (eyewear, Indian food, NOTES recall, PIN/OTP, live info, follow-ups).
+  - Replies: written by Claude Sonnet 5.5 on Bedrock using the exact prompt the phone builds, and checked with the app's own language detector. Cost $8.47.
+- **Results** on 195 held-out prompts, base → adapter:
+  - Replies in the user's language: 81% → **100%**. For Hinglish alone: 43% → 100%.
+  - Blind judge (Amazon Nova Pro, a different model family from the teacher): adapter preferred **155–40**. By language: Hindi 54–9, Hinglish 57–8, English 44–23.
+  - Adapter replies are about twice as long (29.5 vs 14.2 words), and judges like length.
+  - Some adapter answers state shaky facts.
+- Full details, numbers and examples: [`training/bilingual_qlora`](training/bilingual_qlora/README.md) and [`evals/qlora_bilingual.json`](evals/qlora_bilingual.json).
+- An earlier Hinglish-only experiment (rank 8, Claude Haiku 5.5 replies) is kept in [`training/hinglish_qlora`](training/hinglish_qlora/README.md).
 
 ### Speaker separation (who said what)
 - **Separation.** After a meeting, SpeakerKit (pyannote speaker segmentation and voice-embedding models compiled to Core ML) runs on the 16 kHz audio and splits it into speaker turns.
+- **The models ship inside the app.**
+  - The compiled `.mlmodelc` files, about 11 MB (`scripts/fetch_speaker_models.sh`), are loaded once and shared by concurrent callers.
+  - Earlier builds downloaded them when a meeting started and again when it stopped. The overlapping downloads could leave a half-written model, which Core ML rejected with "compile the model with Xcode or `MLModel.compileModel`", and the error stuck.
+  - Old partial downloads are deleted on first use.
 - **Labelling.**
   - Each transcript line goes to the speaker whose turns overlap it most.
   - Consecutive lines from the same speaker are merged.
@@ -192,7 +244,6 @@ Say "record this meeting" / "meeting record karo" or "log my lunch" / "khana log
 ### Food log
 - **Portion size from depth and scale.**
   - Use the iPhone 16's dual-camera depth map (`AVDepthData`), plus a detected reference object (katori, thali, hand, card), to estimate the volume of each item. Grams then come from per-dish density.
-  - Segment each item on the phone with Vision's instance masks, so its area is measured rather than guessed.
 - **A dataset of weighed Indian meals.** Collect photos of meals weighed on a kitchen scale, with consent and a clear licence. Fine-tune the vision model on dish names and grams, and report gram and calorie error on the organisers' 12 photos.
 - **Learn the user's own recipes.** For example: home dal uses less oil than restaurant dal, and "my katori" is a known size (already learned).
 - **Before and after photos** to subtract leftovers.
